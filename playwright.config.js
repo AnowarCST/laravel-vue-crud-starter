@@ -6,8 +6,10 @@ import { baseURL } from './tests/e2e/support/env.js';
 //
 // Tests run one at a time: they share one database, and the app's rate limits
 // (10 login attempts per minute per IP, 60 API requests per minute per user)
-// apply to the test run too. The suite signs in through the login form 8
-// times; most tests reuse the sessions saved by auth.setup.js instead.
+// apply to the test run too. The suite signs in through the login form 9
+// times (3 in auth.setup.js, 2 in auth.spec.js, 4 in profile.spec.js), and
+// each retry on CI repeats the logins of the retried test. Most tests reuse
+// the sessions saved by auth.setup.js instead.
 const chromium = {
     ...devices['Desktop Chrome'],
     viewport: { width: 1366, height: 900 },
