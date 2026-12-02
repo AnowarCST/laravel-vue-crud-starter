@@ -7,6 +7,7 @@ use Illuminate\Auth\AuthenticationException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Redirect;
+use Illuminate\Support\Facades\URL;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
@@ -17,8 +18,8 @@ use Symfony\Component\HttpFoundation\Response;
  *   account exists;
  * - any other environment: signed-in (web session), verified accounts that
  *   pass the "viewApiDocs" gate (administrators). Guests are sent to the
- *   login page, unverified accounts to the verification notice, and other
- *   accounts receive 403.
+ *   login page, unverified accounts to the verification notice (both come
+ *   back here afterwards), and other accounts receive 403.
  */
 class AuthorizeApiDocs
 {
@@ -44,7 +45,9 @@ class AuthorizeApiDocs
         if (! $user->hasVerifiedEmail()) {
             abort_if($request->expectsJson(), 403, 'Your email address is not verified.');
 
-            return Redirect::route('verification.notice');
+            // Like EnsureEmailIsVerified: remember this URL, so the
+            // verification link brings the user back to the docs.
+            return Redirect::guest(URL::route('verification.notice'));
         }
 
         Gate::forUser($user)->authorize('viewApiDocs');

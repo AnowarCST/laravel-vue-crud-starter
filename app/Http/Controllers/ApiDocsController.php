@@ -19,11 +19,13 @@ class ApiDocsController extends Controller
 
     /**
      * Viewer page. The script (resources/js/api-docs.js) is a separate Vite
-     * entry and reads the document URL from data-spec-url.
+     * entry and reads the document URL from data-spec-url. The URL is
+     * absolute, so it keeps the base path when the application is served
+     * from a subdirectory.
      */
     public function show(): View
     {
-        return view('api-docs', ['specUrl' => route('api-docs.spec', absolute: false)]);
+        return view('api-docs', ['specUrl' => route('api-docs.spec')]);
     }
 
     public function spec(): BinaryFileResponse

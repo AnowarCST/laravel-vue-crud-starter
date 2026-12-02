@@ -20,8 +20,11 @@ class ApiDocsTest extends TestCase
 
     public function test_docs_are_disabled_by_default_outside_the_local_environment(): void
     {
-        $this->assertFalse(config('api-docs.enabled'));
+        $this->assertFalse($this->enabledByDefault('production'));
+        $this->assertFalse($this->enabledByDefault('testing'));
+        $this->assertTrue($this->enabledByDefault('local'));
 
+        config(['api-docs.enabled' => $this->enabledByDefault('testing')]);
         $this->assertDocsReturn(404);
         $this->actingAs(User::factory()->admin()->create());
         $this->assertDocsReturn(404);
@@ -67,7 +70,9 @@ class ApiDocsTest extends TestCase
         $this->actingAs(User::factory()->admin()->unverified()->create());
 
         foreach (self::URLS as $url) {
-            $this->get($url)->assertRedirect('/email/verify');
+            $this->get($url)
+                ->assertRedirect('/email/verify')
+                ->assertSessionHas('url.intended', url($url));
             $this->getJson($url)->assertForbidden();
         }
     }
@@ -103,7 +108,7 @@ class ApiDocsTest extends TestCase
         $response->assertHeader('X-Content-Type-Options', 'nosniff');
 
         $html = (string) $response->getContent();
-        $response->assertSee('data-spec-url="/docs/openapi.yaml"', false);
+        $response->assertSee('data-spec-url="http://localhost/docs/openapi.yaml"', false);
         $this->assertStringContainsString('resources/js/api-docs.js', $html);
 
         // Every <script> tag loads a file and carries the nonce; none is inline.
@@ -135,6 +140,37 @@ class ApiDocsTest extends TestCase
         $this->assertMatchesRegularExpression('/^3\.1\.\d+$/', $document['openapi']);
         $this->assertIsArray($document['paths'] ?? null);
         $this->assertArrayHasKey('/version', $document['paths']);
+    }
+
+    /**
+     * The "enabled" value of config/api-docs.php for APP_ENV=$appEnv with
+     * API_DOCS_ENABLED unset, so a value in the developer's .env does not
+     * change the result.
+     */
+    private function enabledByDefault(string $appEnv): bool
+    {
+        $env = $_ENV;
+        $server = $_SERVER;
+        $process = ['APP_ENV' => getenv('APP_ENV'), 'API_DOCS_ENABLED' => getenv('API_DOCS_ENABLED')];
+
+        try {
+            unset($_ENV['API_DOCS_ENABLED'], $_SERVER['API_DOCS_ENABLED']);
+            putenv('API_DOCS_ENABLED');
+            $_ENV['APP_ENV'] = $_SERVER['APP_ENV'] = $appEnv;
+            putenv('APP_ENV='.$appEnv);
+
+            $config = require config_path('api-docs.php');
+            $this->assertIsArray($config);
+            $this->assertIsBool($config['enabled'] ?? null);
+
+            return $config['enabled'];
+        } finally {
+            $_ENV = $env;
+            $_SERVER = $server;
+            foreach ($process as $name => $value) {
+                putenv($value === false ? $name : $name.'='.$value);
+            }
+        }
     }
 
     private function assertDocsReturn(int $status): void
