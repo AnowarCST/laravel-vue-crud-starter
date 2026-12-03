@@ -149,8 +149,8 @@ class ResponseFieldsTest extends TestCase
             'file' => UploadedFile::fake()->createWithContent('a.png', ImageFixtures::png(ImageFixtures::opaque(1, 1))),
         ])->assertOk()->assertExactJsonStructure(self::envelope(['path', 'url']));
         $path = $this->jsonString($upload, 'data.path');
-        // Root-relative, so the image loads from the page's own origin.
-        $upload->assertJsonPath('data.url', '/storage/'.$path);
+        // Built from the request's origin, where the page was loaded from.
+        $upload->assertJsonPath('data.url', 'http://localhost/storage/'.$path);
         $this->postJson('/api/product', [...$payload, 'sku' => 'LAMP-2', 'photo' => $path])
             ->assertOk()->assertExactJsonStructure(self::envelope([...$created, 'photo']));
 

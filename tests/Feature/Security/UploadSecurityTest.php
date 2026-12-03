@@ -96,7 +96,7 @@ class UploadSecurityTest extends TestCase
         $this->assertMatchesRegularExpression('~^uploads/[A-Za-z0-9]{40}\.png$~', $path);
         Storage::disk('public')->assertExists($path);
         $this->assertStringNotContainsString('picture', $path);
-        $this->assertSame(Storage::disk('public')->url($path), $response->json('data.url'));
+        $this->assertSame('http://localhost/storage/'.$path, $response->json('data.url'));
     }
 
     public function test_png_polyglot_is_stored_with_a_generated_name_and_without_the_payload(): void
@@ -150,26 +150,30 @@ class UploadSecurityTest extends TestCase
         ]), 'data.path');
         $created = $this->postJson('/api/product', $base + ['photo' => $path])->assertOk()
             ->assertJsonPath('data.photo', $path);
-        $this->assertSame('/storage/'.$path, $this->jsonString($created, 'data.photo_url'));
+        $this->assertSame('http://localhost/storage/'.$path, $this->jsonString($created, 'data.photo_url'));
     }
 
     /**
      * Images are served from the origin that served the page (CSP img-src
-     * 'self'), so their URLs must not depend on APP_URL.
+     * 'self'), so their URLs follow the request, not APP_URL or the disk's
+     * configured URL.
      */
-    public function test_photo_urls_are_root_relative_whatever_app_url_says(): void
+    public function test_photo_urls_use_the_request_origin_whatever_app_url_says(): void
     {
         config(['app.url' => 'https://other.example', 'filesystems.disks.public.url' => 'https://other.example/storage']);
         Storage::forgetDisk('public');
         $product = Product::factory()->create(['photo' => 'images/products/coffee-mug.webp']);
 
-        $upload = $this->postJson('/api/product/upload', [
+        $upload = $this->postJson('http://shop.test:8000/api/product/upload', [
             'file' => UploadedFile::fake()->createWithContent('a.png', self::png()),
         ])->assertOk();
-        $this->assertSame('/storage/'.$this->jsonString($upload, 'data.path'), $this->jsonString($upload, 'data.url'));
+        $this->assertSame(
+            'http://shop.test:8000/storage/'.$this->jsonString($upload, 'data.path'),
+            $this->jsonString($upload, 'data.url'),
+        );
 
-        $this->getJson('/api/product/'.$product->id)->assertOk()
-            ->assertJsonPath('data.photo_url', '/images/products/coffee-mug.webp');
+        $this->getJson('http://shop.test:8000/api/product/'.$product->id)->assertOk()
+            ->assertJsonPath('data.photo_url', 'http://shop.test:8000/images/products/coffee-mug.webp');
     }
 
     public function test_seeded_photo_may_be_resubmitted_unchanged_and_replaced_uploads_are_removed(): void
@@ -178,7 +182,7 @@ class UploadSecurityTest extends TestCase
         $base = ['name' => 'P', 'description' => 'D', 'price' => '1', 'category_id' => $product->category_id];
 
         $this->putJson('/api/product/'.$product->id, $base + ['photo' => 'images/products/wireless-mouse.webp'])->assertOk()
-            ->assertJsonPath('data.photo_url', '/images/products/wireless-mouse.webp');
+            ->assertJsonPath('data.photo_url', 'http://localhost/images/products/wireless-mouse.webp');
         foreach (['images/products/yoga-mat.webp', 'images/products/../../.env', 'images/products/wireless-mouse.webp/'] as $other) {
             $this->putJson('/api/product/'.$product->id, $base + ['photo' => $other])
                 ->assertUnprocessable()->assertJsonValidationErrors('photo');
@@ -202,8 +206,8 @@ class UploadSecurityTest extends TestCase
      */
     public static function photoUrls(): iterable
     {
-        yield 'seeded image' => ['images/products/coffee-mug.webp', '/images/products/coffee-mug.webp'];
-        yield 'upload' => ['uploads/'.str_repeat('a', 40).'.png', '/storage/uploads/'.str_repeat('a', 40).'.png'];
+        yield 'seeded image' => ['images/products/coffee-mug.webp', 'http://localhost/images/products/coffee-mug.webp'];
+        yield 'upload' => ['uploads/'.str_repeat('a', 40).'.png', 'http://localhost/storage/uploads/'.str_repeat('a', 40).'.png'];
         yield 'traversal from images' => ['images/../.env', null];
         yield 'traversal from uploads' => ['uploads/../../.env', null];
         yield 'external URL' => ['https://evil.example/x.png', null];

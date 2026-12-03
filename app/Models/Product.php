@@ -137,15 +137,18 @@ class Product extends Model
     }
 
     /**
-     * Root-relative browser URL for a photo path: uploads live on the
-     * "public" disk (/storage/uploads/..., requires `php artisan
-     * storage:link`); seeded demo photos are static files under public/images
+     * Absolute URL for a photo path: uploads live on the "public" disk
+     * (/storage/uploads/..., requires `php artisan storage:link`); seeded demo
+     * photos are static files under public/images
      * (/images/products/coffee-mug.webp). Any other value, such as an
      * external URL or a path containing "..", has no URL.
      *
-     * The URL has no scheme or host, so the browser loads the image from the
-     * origin that served the page, which the CSP (img-src 'self') allows even
-     * when that origin differs from APP_URL.
+     * The URL is built from the current request's scheme, host and base path
+     * (like the pagination links), not from APP_URL or the disk's configured
+     * URL. A browser therefore loads the image from the origin that served
+     * the page, which the CSP (img-src 'self') allows even when that origin
+     * differs from APP_URL; API clients get a URL they can load directly;
+     * and an application served from a subdirectory keeps its path.
      */
     public static function photoUrlFor(mixed $photo): ?string
     {
@@ -154,7 +157,7 @@ class Product extends Model
             return null;
         }
 
-        return str_starts_with($photo, 'uploads/') ? '/storage/'.$photo : '/'.$photo;
+        return url(str_starts_with($photo, 'uploads/') ? 'storage/'.$photo : $photo);
     }
 
     /**

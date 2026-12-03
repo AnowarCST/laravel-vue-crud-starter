@@ -291,10 +291,10 @@ From `database/migrations/` and `app/Models/`:
 
 | Table | Columns (main) | Notes |
 | --- | --- | --- |
-| `users` | `id`, `name`, `type`, `email` (unique), `email_verified_at`, `password`, `remember_token`, timestamps | Model `User`. |
+| `users` | `id`, `name`, `type` (`admin` or `user`), `email` (unique), `email_verified_at`, `password`, `remember_token`, timestamps | Model `User`. `type` is cast to `App\Enums\UserType`; the migration `2026_12_03_000001_normalize_user_types` converts any other stored value. |
 | `categories` | `id`, `name`, `description`, timestamps | Model `Category`. |
 | `tags` | `id`, `name`, timestamps | Model `Tag`. |
-| `products` | `id`, `name`, `sku` (unique, nullable), `description`, `price` (`decimal(10,2)`), `stock` (unsigned integer, default 0), `status` (`active`, `draft` or `archived`, default `active`, indexed; cast to `App\Enums\ProductStatus`), `category_id`, `photo`, timestamps, `deleted_at` | Model `Product` (soft deletes). `price` is cast to a string with two decimals. `photo_url` is an accessor that `ProductResource` adds to responses: a root-relative URL (`/storage/uploads/...` or `/images/products/...`), so images load from the page's own origin under the CSP. `sku` is empty only for products created before SKUs existed. |
+| `products` | `id`, `name`, `sku` (unique, nullable), `description`, `price` (`decimal(10,2)`), `stock` (unsigned integer, default 0), `status` (`active`, `draft` or `archived`, default `active`, indexed; cast to `App\Enums\ProductStatus`), `category_id`, `photo`, timestamps, `deleted_at` | Model `Product` (soft deletes). `price` is cast to a string with two decimals. `photo_url` is an accessor that `ProductResource` adds to responses: an absolute URL (`.../storage/uploads/...` or `.../images/products/...`) built from the request's scheme, host and base path rather than `APP_URL`, so images load from the page's own origin under the CSP and API clients can load them directly. `sku` is empty only for products created before SKUs existed. |
 | `product_tag` | `product_id`, `tag_id` | Pivot table for products and tags. |
 | `password_resets` | `email`, `token`, `created_at` | Password reset tokens (`config/auth.php`). |
 | `oauth_clients`, `oauth_access_tokens`, `oauth_refresh_tokens`, `oauth_auth_codes`, `oauth_device_codes` | | Laravel Passport. Client ids are UUIDs unless `PASSPORT_CLIENT_UUIDS=false`. |
