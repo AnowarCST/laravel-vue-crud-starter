@@ -4,6 +4,9 @@ namespace App\Http\Middleware;
 
 use App\Models\User;
 use Closure;
+use Illuminate\Contracts\Encryption\DecryptException;
+use Illuminate\Contracts\Encryption\Encrypter;
+use Illuminate\Cookie\CookieValuePrefix;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Http\Request;
 use Illuminate\Session\Middleware\StartSession;
@@ -25,7 +28,8 @@ use Symfony\Component\HttpFoundation\Response;
  * opens the browser's web session (EncryptCookies decrypts the session cookie,
  * StartSession loads it). If that session belongs to the same account, was
  * signed in with the current password and issued the CSRF token the request
- * carries, and the password changed during the request, it stores the new
+ * carries (in X-CSRF-TOKEN, or encrypted in X-XSRF-TOKEN, as Passport's
+ * TokenGuard accepts it), and the password changed during the request, it stores the new
  * password hash in that session and gives the session a new id, as
  * SessionGuard::login() does, and sends a fresh laravel_token cookie for the
  * new password. Other sessions keep the old hash and are signed out on their
@@ -46,6 +50,7 @@ final class KeepSessionAfterPasswordChange
         private readonly EncryptCookies $encryptCookies,
         private readonly StartSession $startSession,
         private readonly ApiTokenCookieFactory $cookieFactory,
+        private readonly Encrypter $encrypter,
     ) {}
 
     public function handle(Request $request, Closure $next): Response
@@ -81,7 +86,7 @@ final class KeepSessionAfterPasswordChange
         $isThisBrowsersSession = in_array($session->get($guard->getName()), [$user->id, (string) $user->id], true)
             && is_string($storedHash = $session->get($hashKey))
             && hash_equals($guard->hashPasswordForCookie($oldPassword), $storedHash)
-            && is_string($csrfToken = $request->header('X-CSRF-TOKEN'))
+            && is_string($csrfToken = $this->csrfToken($request))
             && hash_equals((string) $session->token(), $csrfToken);
 
         /** @var Response $response */
@@ -97,5 +102,33 @@ final class KeepSessionAfterPasswordChange
         }
 
         return $response;
+    }
+
+    /**
+     * The CSRF token the request carries, read the way Passport's TokenGuard
+     * reads it: the X-CSRF-TOKEN header, or else the encrypted XSRF-TOKEN
+     * cookie value sent in X-XSRF-TOKEN (what axios sends by default).
+     */
+    private function csrfToken(Request $request): ?string
+    {
+        $token = $request->header('X-CSRF-TOKEN');
+
+        if (is_string($token) && $token !== '') {
+            return $token;
+        }
+
+        $header = $request->header('X-XSRF-TOKEN');
+
+        if (! is_string($header) || $header === '') {
+            return null;
+        }
+
+        try {
+            $decrypted = $this->encrypter->decrypt($header, EncryptCookies::serialized('XSRF-TOKEN'));
+        } catch (DecryptException) {
+            return null;
+        }
+
+        return is_string($decrypted) ? CookieValuePrefix::remove($decrypted) : null;
     }
 }

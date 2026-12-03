@@ -5,6 +5,8 @@ namespace Tests\Feature\Security;
 use App\Models\User;
 use Database\Factories\UserFactory;
 use Illuminate\Contracts\Encryption\Encrypter;
+use Illuminate\Cookie\CookieValuePrefix;
+use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Testing\TestResponse;
@@ -59,6 +61,32 @@ class PasswordChangeSessionTest extends TestCase
         $this->assertSame($other['session'], $this->cookieValue($response, $this->sessionCookie()));
 
         $this->visitDashboard($other['session'])->assertRedirect('/login');
+    }
+
+    public function test_the_csrf_token_may_be_sent_in_the_x_xsrf_token_header(): void
+    {
+        // axios sends the encrypted XSRF-TOKEN cookie value in X-XSRF-TOKEN
+        // by default, and Passport's guard accepts it.
+        $user = User::factory()->create();
+        $current = $this->signIn($user);
+        $encrypter = app(Encrypter::class);
+        $xsrfToken = $encrypter->encrypt(
+            CookieValuePrefix::create('XSRF-TOKEN', $encrypter->getKey()).$current['csrf'],
+            EncryptCookies::serialized('XSRF-TOKEN'),
+        );
+
+        $this->newBrowserRequest();
+        $response = $this->withCredentials()
+            ->withCookies([$this->sessionCookie() => $current['session'], Passport::cookie() => $current['token']])
+            ->withHeader('X-XSRF-TOKEN', $xsrfToken)
+            ->postJson('/api/change-password', [
+                'current_password' => UserFactory::PASSWORD,
+                'new_password' => self::NEW_PASSWORD,
+                'confirm_password' => self::NEW_PASSWORD,
+            ])
+            ->assertOk();
+
+        $this->visitDashboard($this->cookieValue($response, $this->sessionCookie()))->assertOk();
     }
 
     public function test_a_failed_change_leaves_the_session_alone(): void
