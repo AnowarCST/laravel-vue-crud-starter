@@ -70,7 +70,16 @@ existing installation.
     used. If you added rows to them yourself, export those rows first.
     Rolling the migration back recreates the tables as they were defined
     before, but empty.
-13. **Migrate** with `php artisan migrate --force`, then
+13. **Account types are limited to `admin` and `user`.** The application now
+    reads `users.type` as an enum and cannot load an account with any other
+    value. The migration `2026_12_03_000001_normalize_user_types` changes
+    `admin` in any letter case or with surrounding spaces to `admin`, and
+    every other value to `user`, the type with the fewest rights. If your
+    fork added its own types, check them first with
+    `SELECT type, COUNT(*) FROM users GROUP BY type;` and decide how to map
+    them. The original values are not kept, so rolling back does not restore
+    them.
+14. **Migrate** with `php artisan migrate --force`, then
     `php artisan optimize:clear`.
 
 **Rollback**: redeploy the previous image or commit, then restore the database
