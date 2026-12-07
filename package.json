@@ -21,26 +21,26 @@
     "@fontsource/source-sans-3": "^5.3.1",
     "@fortawesome/fontawesome-free": "^7.3.1",
     "@popperjs/core": "^2.11.8",
-    "admin-lte": "^4.10.2",
-    "axios": "^1.21.1",
+    "admin-lte": "^4.10.4",
+    "axios": "^1.22.0",
     "bootstrap": "^5.3.9",
     "swagger-ui-dist": "^5.36.0",
     "sweetalert2": "^11.26.26",
-    "vue": "^3.5.46",
-    "vue-router": "^5.5.3"
+    "vue": "^3.5.47",
+    "vue-router": "^5.6.1"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
-    "@playwright/test": "1.65.0",
-    "@vitejs/plugin-vue": "^6.0.11",
+    "@playwright/test": "1.65.2",
+    "@vitejs/plugin-vue": "^6.1.1",
     "eslint": "^10.16.0",
     "eslint-config-prettier": "^10.1.9",
-    "eslint-plugin-vue": "^10.12.1",
-    "globals": "^17.14.0",
+    "eslint-plugin-vue": "^10.13.0",
+    "globals": "^17.15.0",
     "laravel-vite-plugin": "^3.2.1",
-    "prettier": "^3.10.1",
-    "vite": "^8.4.0",
-    "vue-eslint-parser": "^10.4.2"
+    "prettier": "^3.10.2",
+    "vite": "^8.4.1",
+    "vue-eslint-parser": "^10.5.1"
   },
   "scarfSettings": {
     "enabled": false
