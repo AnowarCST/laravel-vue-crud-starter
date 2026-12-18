@@ -63,7 +63,6 @@ class ProductInventoryMigrationTest extends TestCase
         $this->assertCount(count($prices), $rows);
         foreach (array_values($prices) as $i => $expected) {
             $row = $rows[$i];
-            $this->assertNotNull($row);
             $this->assertIsNumeric($row->price);
             $this->assertSame($expected, number_format((float) $row->price, 2, '.', ''), 'Row '.($i + 1));
             $this->assertNull($row->sku);
