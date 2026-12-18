@@ -85,7 +85,7 @@ services:
   # APP_URL, and the session cookie only belongs to that address. That is why
   # run-tests.sh requires E2E_APP_PORT=8080. Started by run-tests.sh only.
   playwright:
-    image: mcr.microsoft.com/playwright:v1.65.0-noble
+    image: mcr.microsoft.com/playwright:v1.66.0-noble
     profiles: [runner]
     network_mode: service:app
     user: "${E2E_UID:-1000}:${E2E_GID:-1000}"
