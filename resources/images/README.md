@@ -33,8 +33,8 @@ docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp \
   -v /tmp/render-products:/render \
   -v "$PWD/resources/images/products:/svg:ro" \
   -v "$PWD/public/images/products:/out" \
-  -w /render mcr.microsoft.com/playwright:v1.65.0-noble \
-  sh -c "npm init -y >/dev/null && npm install --no-audit --no-fund playwright@1.65.0 && node render.mjs /svg /out"
+  -w /render mcr.microsoft.com/playwright:v1.66.0-noble \
+  sh -c "npm init -y >/dev/null && npm install --no-audit --no-fund playwright@1.66.0 && node render.mjs /svg /out"
 ```
 
 `render.mjs` writes one `<name>.webp` per `<name>.svg` (quality 0.9) and

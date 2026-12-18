@@ -77,7 +77,7 @@ catalogue, but the tests create their own records and do not depend on it.
 Requirements: Docker with Docker Compose v2, Node 26, and the project's npm
 packages (`npm ci`). The stack publishes the app on `127.0.0.1:8080` and
 Mailpit on `127.0.0.1:8125`, so those ports must be free. The first run
-downloads the Playwright image (`mcr.microsoft.com/playwright:v1.65.0-noble`)
+downloads the Playwright image (`mcr.microsoft.com/playwright:v1.66.0-noble`)
 and builds the production image, which needs several GB of free Docker disk
 space.
 
