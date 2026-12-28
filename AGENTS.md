@@ -15,11 +15,11 @@ with required email verification, an OAuth2 JSON API, and CRUD screens for
 users, products, categories and tags. It is public and meant to be copied,
 so the code must stay simple, secure by default and fully tested.
 
-Stack (installed versions): PHP 8.5, Laravel 13.43, Passport 13.12,
-laravel/ui 4.6, Vue 3.5, Vue Router 5.5, Vite 8.3, AdminLTE 4.10,
+Stack (installed versions): PHP 8.5, Laravel 13.49, Passport 13.15,
+laravel/ui 4.6, Vue 3.5, Vue Router 5.7, Vite 8.4, AdminLTE 4.10,
 Bootstrap 5.3, MySQL 9.7 LTS, Node 26 LTS (build tooling only). Quality:
 Pint, Larastan level 10 (the maximum), PHPUnit 13, ESLint 10, Prettier 3,
-Playwright 1.65, OWASP ZAP.
+Playwright 1.66, OWASP ZAP.
 
 ## Scoped instructions
 
