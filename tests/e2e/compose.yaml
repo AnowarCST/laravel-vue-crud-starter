@@ -31,7 +31,7 @@ services:
       start_period: 20s
 
   mailpit:
-    image: axllent/mailpit:v1.33.1
+    image: axllent/mailpit:v1.35.1
     ports:
       - "127.0.0.1:${E2E_MAILPIT_PORT:-8125}:8025"
     security_opt:
