@@ -148,7 +148,7 @@ Licences of all 91 packages, from `composer licenses --no-dev`:
 
 ## Other software in the production image
 
-The image is built on the official `php:8.5.13-apache-trixie` Docker image
+The image is built on the official `php:8.5.14-apache-trixie` Docker image
 (Debian, Apache HTTP Server and PHP). The operating system packages, Apache
 and PHP have their own licences and are not listed here.
 
