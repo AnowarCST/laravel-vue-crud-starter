@@ -17,9 +17,9 @@
 # Image tags are pinned to exact patch releases; Dependabot (docker ecosystem)
 # proposes updates.
 
-ARG PHP_IMAGE=php:8.5.13-apache-trixie
-ARG COMPOSER_IMAGE=composer:2.11.2
-ARG NODE_IMAGE=node:26.13.1-trixie-slim
+ARG PHP_IMAGE=php:8.5.14-apache-trixie
+ARG COMPOSER_IMAGE=composer:2.11.4
+ARG NODE_IMAGE=node:26.15.1-trixie-slim
 
 FROM ${COMPOSER_IMAGE} AS composer-bin
 
