@@ -85,3 +85,13 @@
 .auth-logo-image {
     max-height: 48px;
 }
+
+/*
+ * AdminLTE sets `.fade { opacity: 1 !important }` for people who prefer
+ * reduced motion, which turns the dimmed page behind a dialog solid black.
+ */
+@media (prefers-reduced-motion: reduce) {
+    .modal-backdrop.fade.show {
+        opacity: var(--bs-backdrop-opacity) !important;
+    }
+}

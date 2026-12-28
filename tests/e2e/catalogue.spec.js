@@ -77,3 +77,11 @@ test('an administrator can create, edit and delete a tag', async ({ page }) => {
         await expect(rowWith(page, renamed)).toHaveCount(0);
     });
 });
+
+test('the page stays visible behind a dialog when reduced motion is on', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/product/category');
+    await page.getByRole('button', { name: 'Add new' }).click();
+    await expect(page.getByRole('dialog', { name: 'Create new category' })).toBeVisible();
+    await expect(page.locator('.modal-backdrop')).toHaveCSS('opacity', '0.5');
+});
