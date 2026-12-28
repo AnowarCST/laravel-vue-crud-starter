@@ -1,44 +1,159 @@
+<div align="center">
+
+<img src="public/images/logo.svg" alt="" width="88" height="88">
+
 # Laravel + Vue CRUD Starter
+
+**A complete admin application to build on, not an empty skeleton.**<br>
+Sign-in, roles, a product catalogue, an OAuth2 API and the tests that keep them working.<br>
+Written so that people and AI coding agents can both change it safely.
 
 [![CI](https://github.com/AnowarCST/laravel-vue-crud-starter/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/AnowarCST/laravel-vue-crud-starter/actions/workflows/ci.yml)
 [![CodeQL](https://github.com/AnowarCST/laravel-vue-crud-starter/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/AnowarCST/laravel-vue-crud-starter/actions/workflows/codeql.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-2563eb)](LICENSE)
+[![AGENTS.md](https://img.shields.io/badge/AI%20agents-AGENTS.md-7c3aed)](AGENTS.md)
 
-A Laravel 13 + Vue 3 + AdminLTE 4 single-page application (SPA) starter with
-CRUD screens, session login with email verification, and an OAuth2 JSON API.
-It runs in Docker, is hardened by default, and comes with PHP, JavaScript and
-end-to-end tests.
+![PHP 8.5](https://img.shields.io/badge/PHP-8.5-777bb4?logo=php&logoColor=white)
+![Laravel 13](https://img.shields.io/badge/Laravel-13-ff2d20?logo=laravel&logoColor=white)
+![Vue 3](https://img.shields.io/badge/Vue-3-42b883?logo=vuedotjs&logoColor=white)
+![AdminLTE 4](https://img.shields.io/badge/AdminLTE-4-343a40)
+![MySQL 9.7 LTS](https://img.shields.io/badge/MySQL-9.7%20LTS-4479a1?logo=mysql&logoColor=white)
+![Larastan level 10](https://img.shields.io/badge/Larastan-level%2010-16a34a)
+
+[**Quick start**](#quick-start-with-docker) ·
+[**For AI agents**](#for-ai-agents) ·
+[**Architecture**](ARCHITECTURE.md) ·
+[**API**](docs/api/openapi.yaml) ·
+[**Use this template**](https://github.com/AnowarCST/laravel-vue-crud-starter/generate)
+
+</div>
 
 ![The dashboard: product, category, tag and user counts, the latest products and a low-stock list](docs/screenshots/dashboard.png)
 
-![The products page: search, filters and sorting above a list of products with photo, SKU, category, tags, stock, status and price](docs/screenshots/products.png)
+<table>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/products.png" alt="The products page: search, filters and sorting above a list of products with photo, SKU, category, tags, stock, status and price"></td>
+    <td width="50%"><img src="docs/screenshots/product-form.png" alt="The form for updating a product, open in a dialog over the product list"></td>
+  </tr>
+  <tr>
+    <td align="center"><b>Search, filter and sort</b>, kept in the URL</td>
+    <td align="center"><b>Create and edit</b> in a dialog, with image upload</td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/api-docs.png" alt="The API documentation at /docs in Swagger UI"></td>
+    <td width="50%"><img src="docs/screenshots/login.png" alt="The sign-in page"></td>
+  </tr>
+  <tr>
+    <td align="center"><b>OpenAPI 3.1</b> in a self-hosted Swagger UI</td>
+    <td align="center"><b>Sign-in</b> with required email verification</td>
+  </tr>
+</table>
 
-## Features
+## Why use it
 
-- Modal-based create and edit, paginated lists, delete with confirmation
-- Login, register, email verification, forgot and reset password
-- Profile: update name and email, change password
-- Product catalogue with SKU, stock level and status (active, draft,
-  archived), search, filters and sorting that are kept in the URL, and image
-  upload
-- Dashboard with product counts and a low-stock list
-- User management (admin only)
-- Categories and tags (admin only in the menu)
-- Role-based access control (admin and user) on the API and in the UI
-- Developer page for OAuth clients and personal access tokens
-- API documentation in Swagger UI at `/docs`
-- Hardened by default, see [SECURITY.md](SECURITY.md)
+Most admin projects start with the same weeks of work: sign-in, roles,
+tables, forms, uploads, an API, Docker, CI. Here that work is done, and
+automated checks guard it.
 
-## Tech stack
+| You want | What is already here | What keeps it true |
+| --- | --- | --- |
+| **A pattern to copy** | Products, categories, tags and users all follow one structure: Form Request, policy, resource, controller, Vue page | A [nine-step guide](CONTRIBUTING.md#adding-a-crud-module) for adding your own module |
+| **Safe defaults** | No default accounts, a nonce-based Content-Security-Policy, rate limits, re-encoded uploads, and passwords of 12 characters or more | Security tests, CodeQL and dependency audits in CI |
+| **An API you can trust** | One response envelope and an OpenAPI 3.1 document | Tests fail if a route is undocumented or a response field changes |
+| **Confidence to refactor** | PHPUnit feature tests and Playwright tests of the main user flows | Larastan at level 10, the maximum, with Pint, ESLint and Prettier |
+| **A path to production** | A production image that runs as `www-data`, with read-only code | An opt-in CI job that builds and starts the image |
 
-- PHP 8.5, Laravel 13, Laravel Passport 13 (OAuth2 / personal access tokens)
-- Vue 3 + Vue Router, built with Vite (SweetAlert2, axios)
-- AdminLTE 4 + Bootstrap 5 + Font Awesome
-- MySQL 9.7 LTS
-- Node 26 LTS (build tooling only)
-- PHPUnit, Playwright and an OWASP ZAP baseline scan
-- Pint and Larastan (PHP), ESLint and Prettier (JavaScript and Vue)
-- Docker (Apache + mod_php) for development and production, Mailpit for
-  local email
+**A good fit for** internal tools, back offices, catalogue and inventory
+admin panels, client projects, and learning how a tested Laravel and Vue
+application fits together.
+
+**Look elsewhere if** you need server-side rendering, multi-tenancy,
+billing or a public storefront. None of these are included.
+
+## For AI agents
+
+If you are a coding agent, start here. This repository is set up so that you
+can find the rules, copy a working example and prove that your change works.
+
+**Read in this order**
+
+1. [AGENTS.md](AGENTS.md): commands, conventions, security rules and the
+   definition of done. It is the single source of truth; if this README
+   disagrees with it, follow `AGENTS.md`.
+2. The scoped file for the folder you will change:
+   [resources/js/](resources/js/AGENTS.md),
+   [tests/e2e/](tests/e2e/AGENTS.md) or [database/](database/AGENTS.md).
+3. [ARCHITECTURE.md](ARCHITECTURE.md), when you need to know how the parts
+   connect.
+
+**Find the right file**
+
+| Task | Copy this | Proof that it works |
+| --- | --- | --- |
+| Add a CRUD module | [Adding a CRUD module](CONTRIBUTING.md#adding-a-crud-module) | Feature tests for 200, 401, 403, 404 and 422 |
+| Add or change an endpoint | [`ProductController`](app/Http/Controllers/Api/V1/ProductController.php), [`ProductRequest`](app/Http/Requests/Products/ProductRequest.php) | `OpenApiDocumentTest`, `ResponseFieldsTest` |
+| Change who may do what | [`app/Policies/`](app/Policies) | A 403 test for a regular user |
+| Add a page | [`CategoriesPage.vue`](resources/js/components/product/CategoriesPage.vue) | A Playwright test |
+| Call the API from outside | [openapi.yaml](docs/api/openapi.yaml) | A personal access token from the Developer page, sent as `Authorization: Bearer <token>` |
+
+**Know the limits**
+
+- Run PHP in Docker (`docker compose exec -T app ...`), not on the host.
+- Never seed accounts or passwords, weaken the Content-Security-Policy, or
+  skip a test to get a green result.
+- Do not run `migrate:fresh`, `db:wipe` or `docker compose down -v` on the
+  development database.
+- Report a check as passed only after you have run it.
+
+**Why agents do well here:** mistakes show up as failing checks. A missing
+API document entry, a renamed response field, an unprotected route, a type
+error or a blocked inline script each fails an automated check, so an agent
+can find and fix the problem before a person reviews the change.
+
+Codex, Claude Code and Cursor each find their instructions automatically;
+[docs/ai-assistants.md](docs/ai-assistants.md) shows which file each one
+reads.
+
+> [!TIP]
+> **A first prompt to try:** "Read AGENTS.md and the 'Adding a CRUD module'
+> section of CONTRIBUTING.md. Add a Suppliers module with a name, email and
+> phone number, following the Categories module. Include the policy, OpenAPI
+> entry, Vue page and tests, then run the definition of done and show me the
+> results."
+
+## What you can do with it
+
+| Area | Included |
+| --- | --- |
+| **Accounts** | Sign in, register, verify email, reset and change password, edit profile |
+| **Catalogue** | Products with SKU, price, stock level, status (active, draft, archived), tags and photo; categories and tags |
+| **Dashboard** | Product, category, tag and user counts, latest products and a low-stock list |
+| **Administration** | User management and two roles (admin and user), enforced by the API and reflected in the menu |
+| **Developers** | OAuth2 clients and personal access tokens, with API documentation at `/docs` |
+
+## How it fits together
+
+```mermaid
+flowchart LR
+    B["Browser<br/>Vue 3 SPA"] -->|"session cookie + CSRF"| A
+    C["API client<br/>or AI agent"] -->|"Bearer token"| A
+    A["/api routes<br/>auth, verified, rate limit"] --> R["Form Request<br/>validation + policy"]
+    R --> K["Controller<br/>+ Action"]
+    K --> D[(MySQL)]
+    K --> J["Resource<br/>success, data, message"]
+```
+
+| Folder | What you will find |
+| --- | --- |
+| [`app/`](app) | Controllers, Form Requests, policies, actions, resources and models |
+| [`resources/js/`](resources/js) | The Vue application |
+| [`database/`](database) | Migrations, factories and demo data |
+| [`tests/`](tests) | PHPUnit tests, and Playwright tests in `tests/e2e/` |
+| [`docs/`](docs) | API document, installation, testing, CI/CD and upgrading |
+| [`docker/`](docker), [`deploy/`](deploy) | Development and production images, deployment templates |
+
+[ARCHITECTURE.md](ARCHITECTURE.md) covers the request flow, authorization,
+security layers and data model in detail.
 
 ## Quick start with Docker
 
@@ -131,8 +246,6 @@ example <http://localhost:8000/docs>) and serves the file at
 `/docs/openapi.yaml`. The viewer is bundled by Vite and loads nothing from a
 CDN.
 
-![The API documentation at /docs, showing the Meta, Profile and Products endpoints](docs/screenshots/api-docs.png)
-
 - With `APP_ENV=local`, both pages are on and anyone who can reach the app
   can open them.
 - In any other environment they are off and return 404. Set
@@ -203,7 +316,8 @@ Contributions are welcome. Please read:
 
 ## Images
 
-The logo (`public/images/logo.svg` and the favicons) and the product
+The screenshots in `docs/screenshots` show the app with its demo data. The
+logo (`public/images/logo.svg` and the favicons) and the product
 illustrations (`public/images/products`) were made for this project and are
 released under the MIT license with the rest of the code. Their sources are in
 `resources/images`; see [resources/images/README.md](resources/images/README.md).
